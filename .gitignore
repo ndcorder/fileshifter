@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.venv/
+.env
+*.parquet
+*.db
+*.sqlite
+.coverage
+htmlcov/
+.ruff_cache/
+.pytest_cache/
+*.egg
