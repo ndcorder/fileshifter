@@ -11,5 +11,5 @@ def default_serializer(obj: Any) -> Any:
     if isinstance(obj, (datetime.date, datetime.datetime)):
         return obj.isoformat()
     if isinstance(obj, bytes):
-        return obj.decode("utf-8", errors="replace")
+        return obj.decode("utf-8", errors="backslashreplace")
     raise TypeError(f"Object of type {type(obj).__name__} is not JSON serializable")

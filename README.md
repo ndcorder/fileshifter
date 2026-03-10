@@ -16,28 +16,28 @@ pip install fileshifter
 
 ```bash
 # CSV to JSON
-fileshifter convert data.csv data.json
+fileshifter data.csv data.json
 
 # JSON to Parquet with type inference
-fileshifter convert data.json data.parquet
+fileshifter data.json data.parquet
 
 # CSV to Excel with sheet name
-fileshifter convert data.csv data.xlsx --sheet Sales
+fileshifter data.csv data.xlsx --sheet Sales
 
 # Flatten nested JSON to CSV
-fileshifter convert data.json data.csv --flatten
+fileshifter data.json data.csv --flatten
 
 # SQLite table to CSV
-fileshifter convert data.db data.csv --table users
+fileshifter data.db data.csv --table users
 
 # Select specific columns
-fileshifter convert data.json data.csv --columns name,email
+fileshifter data.json data.csv --columns name,email
 
 # Filter with jq-style expressions
-fileshifter convert data.json out.json --filter '.results[]'
+fileshifter data.json out.json --filter '.results[]'
 
 # Stdin streaming
-cat stream.jsonl | fileshifter convert - out.parquet --input-format jsonl
+cat stream.jsonl | fileshifter - out.parquet --input-format jsonl
 ```
 
 ## Supported Formats
@@ -56,10 +56,10 @@ cat stream.jsonl | fileshifter convert - out.parquet --input-format jsonl
 
 ## CLI Reference
 
-### `fileshifter convert`
+### `fileshifter`
 
 ```
-fileshifter convert INPUT OUTPUT [OPTIONS]
+fileshifter INPUT OUTPUT [OPTIONS]
 ```
 
 **Arguments:**

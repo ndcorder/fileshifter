@@ -12,8 +12,16 @@ def _toml_serialize(data: dict[str, Any]) -> str:
     """Simple TOML serializer for flat dicts."""
     lines: list[str] = []
     for key, value in data.items():
-        lines.append(f"{key} = {_toml_value(value)}")
+        lines.append(f"{_toml_key(key)} = {_toml_value(value)}")
     return "\n".join(lines)
+
+
+def _toml_key(key: str) -> str:
+    """Quote a TOML key if it contains special characters."""
+    if all(c.isalnum() or c in "-_" for c in key) and key:
+        return key
+    escaped = key.replace("\\", "\\\\").replace('"', '\\"')
+    return f'"{escaped}"'
 
 
 def _toml_value(value: Any) -> str:
@@ -24,7 +32,9 @@ def _toml_value(value: Any) -> str:
     if isinstance(value, float):
         return str(value)
     if isinstance(value, str):
+        # Escape backslashes, quotes, and control characters
         escaped = value.replace("\\", "\\\\").replace('"', '\\"')
+        escaped = escaped.replace("\n", "\\n").replace("\r", "\\r").replace("\t", "\\t")
         return f'"{escaped}"'
     if isinstance(value, (datetime.date, datetime.datetime)):
         return value.isoformat()
@@ -32,8 +42,7 @@ def _toml_value(value: Any) -> str:
         items = ", ".join(_toml_value(v) for v in value)
         return f"[{items}]"
     if isinstance(value, dict):
-        # Inline table
-        items = ", ".join(f"{k} = {_toml_value(v)}" for k, v in value.items())
+        items = ", ".join(f"{_toml_key(k)} = {_toml_value(v)}" for k, v in value.items())
         return f"{{{items}}}"
     if value is None:
         return '""'
@@ -49,12 +58,10 @@ class TomlWriter:
 
         with open(path, "w", encoding="utf-8") as f:
             if len(data) == 1:
-                # Single record: write as top-level keys
                 f.write(_toml_serialize(data[0]))
                 f.write("\n")
             else:
-                # Multiple records: write as array of tables
                 for record in data:
-                    f.write(f"\n[[{table_name}]]\n")
+                    f.write(f"\n[[{_toml_key(table_name)}]]\n")
                     f.write(_toml_serialize(record))
                     f.write("\n")

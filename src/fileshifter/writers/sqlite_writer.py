@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import sqlite3
 from collections.abc import Iterator
 from pathlib import Path
@@ -17,6 +18,19 @@ _TYPE_MAP = {
     "datetime": "TEXT",
 }
 
+_VALID_IDENTIFIER = re.compile(r"^[a-zA-Z_][a-zA-Z0-9_ ]*$")
+
+
+def _sanitize_identifier(name: str) -> str:
+    """Validate and quote a SQL identifier to prevent injection."""
+    if not _VALID_IDENTIFIER.match(name):
+        # Strip any characters that could be dangerous
+        clean = re.sub(r"[^\w ]", "_", name)
+        if not clean or not clean[0].isalpha() and clean[0] != "_":
+            clean = f"_{clean}"
+        return f'"{clean}"'
+    return f'"{name}"'
+
 
 class SqliteWriter:
     """Writes records to a SQLite table."""
@@ -31,17 +45,20 @@ class SqliteWriter:
         columns = list(data[0].keys())
 
         conn = sqlite3.connect(str(path))
-        col_defs = ", ".join(
-            f'"{col}" {_TYPE_MAP.get(schema_map.get(col, "str"), "TEXT")}' for col in columns
-        )
-        conn.execute(f'CREATE TABLE IF NOT EXISTS "{table}" ({col_defs})')
+        try:
+            safe_table = _sanitize_identifier(table)
+            col_defs = ", ".join(
+                f"{_sanitize_identifier(col)} {_TYPE_MAP.get(schema_map.get(col, 'str'), 'TEXT')}"
+                for col in columns
+            )
+            conn.execute(f"CREATE TABLE IF NOT EXISTS {safe_table} ({col_defs})")
 
-        placeholders = ", ".join("?" for _ in columns)
-        for record in data:
-            values = [record.get(col) for col in columns]
-            # Convert bools to int for SQLite
-            values = [int(v) if isinstance(v, bool) else v for v in values]
-            conn.execute(f'INSERT INTO "{table}" VALUES ({placeholders})', values)
+            placeholders = ", ".join("?" for _ in columns)
+            for record in data:
+                values = [record.get(col) for col in columns]
+                values = [int(v) if isinstance(v, bool) else v for v in values]
+                conn.execute(f"INSERT INTO {safe_table} VALUES ({placeholders})", values)
 
-        conn.commit()
-        conn.close()
+            conn.commit()
+        finally:
+            conn.close()

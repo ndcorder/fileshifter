@@ -302,6 +302,161 @@ class TestTransformOptions:
         assert result[0]["id"] == 1
 
 
+class TestCsvToParquet:
+    def test_basic(self, tmp_path):
+        csv_path = tmp_path / "data.csv"
+        parquet_path = tmp_path / "data.parquet"
+        write_csv(csv_path, SAMPLE_RECORDS)
+
+        convert(csv_path, parquet_path)
+
+        from fileshifter.readers.parquet_reader import ParquetReader
+
+        reader = ParquetReader()
+        result = list(reader.read(parquet_path))
+        assert len(result) == 3
+        assert result[0]["name"] == "Alice"
+
+    def test_type_inference(self, tmp_path):
+        """Spec: CSV string columns become typed Parquet columns."""
+        csv_path = tmp_path / "typed.csv"
+        parquet_path = tmp_path / "typed.parquet"
+        csv_path.write_text("name,age,score\nAlice,30,95.5\nBob,25,88.0\n")
+
+        convert(csv_path, parquet_path)
+
+        import pyarrow as pa
+        import pyarrow.parquet as pq
+
+        table = pq.read_table(parquet_path)
+        schema = table.schema
+        # age should be inferred as int, score as float
+        assert schema.field("age").type == pa.int64()
+        assert schema.field("score").type == pa.float64()
+        assert schema.field("name").type == pa.string()
+
+
+class TestCsvToYaml:
+    def test_basic(self, tmp_path):
+        csv_path = tmp_path / "data.csv"
+        yaml_path = tmp_path / "data.yaml"
+        write_csv(csv_path, SAMPLE_RECORDS)
+
+        convert(csv_path, yaml_path)
+
+        with open(yaml_path) as f:
+            result = yaml.safe_load(f)
+        assert len(result) == 3
+        assert result[0]["name"] == "Alice"
+
+
+class TestYamlToCsv:
+    def test_basic(self, tmp_path):
+        yaml_path = tmp_path / "data.yaml"
+        csv_path = tmp_path / "data.csv"
+
+        with open(yaml_path, "w") as f:
+            yaml.dump(SAMPLE_RECORDS, f)
+
+        convert(yaml_path, csv_path)
+        result = read_csv(csv_path)
+        assert len(result) == 3
+        assert result[0]["name"] == "Alice"
+
+
+class TestCsvToSqlite:
+    def test_basic(self, tmp_path):
+        csv_path = tmp_path / "data.csv"
+        db_path = tmp_path / "data.db"
+        write_csv(csv_path, SAMPLE_RECORDS)
+
+        convert(csv_path, db_path, table="people")
+
+        conn = sqlite3.connect(str(db_path))
+        cursor = conn.execute("SELECT * FROM people")
+        rows = cursor.fetchall()
+        conn.close()
+        assert len(rows) == 3
+
+
+class TestJsonlToParquet:
+    def test_basic(self, tmp_path):
+        jsonl_path = tmp_path / "data.jsonl"
+        parquet_path = tmp_path / "data.parquet"
+
+        with open(jsonl_path, "w") as f:
+            for record in SAMPLE_RECORDS:
+                f.write(json.dumps(record) + "\n")
+
+        convert(jsonl_path, parquet_path)
+
+        from fileshifter.readers.parquet_reader import ParquetReader
+
+        reader = ParquetReader()
+        result = list(reader.read(parquet_path))
+        assert len(result) == 3
+
+
+class TestSqliteAutoDetectTable:
+    def test_single_table(self, tmp_path):
+        """When only one table exists, auto-detect it without --table."""
+        db_path = tmp_path / "data.db"
+        json_path = tmp_path / "data.json"
+
+        conn = sqlite3.connect(str(db_path))
+        conn.execute("CREATE TABLE users (name TEXT, age INTEGER)")
+        conn.execute("INSERT INTO users VALUES ('Alice', 30)")
+        conn.commit()
+        conn.close()
+
+        convert(db_path, json_path)
+        result = read_json(json_path)
+        assert len(result) == 1
+        assert result[0]["name"] == "Alice"
+
+    def test_multiple_tables_requires_flag(self, tmp_path):
+        """Multiple tables should raise error without --table."""
+        db_path = tmp_path / "data.db"
+
+        conn = sqlite3.connect(str(db_path))
+        conn.execute("CREATE TABLE users (name TEXT)")
+        conn.execute("CREATE TABLE orders (id INTEGER)")
+        conn.commit()
+        conn.close()
+
+        with pytest.raises(ValueError, match="Multiple tables"):
+            convert(db_path, tmp_path / "out.json")
+
+
+class TestResourceSafety:
+    def test_sqlite_reader_closes_on_error(self, tmp_path):
+        """Connection should be closed even if table doesn't exist."""
+        db_path = tmp_path / "data.db"
+        conn = sqlite3.connect(str(db_path))
+        conn.execute("CREATE TABLE other (x TEXT)")
+        conn.commit()
+        conn.close()
+
+        with pytest.raises(ValueError, match="not found"):
+            list(
+                __import__("fileshifter.readers.sqlite_reader", fromlist=["SqliteReader"])
+                .SqliteReader()
+                .read(db_path, table="nonexistent")
+            )
+
+    def test_excel_reader_closes_on_missing_sheet(self, tmp_path):
+        """Workbook should be closed when sheet doesn't exist."""
+        json_path = tmp_path / "data.json"
+        xlsx_path = tmp_path / "data.xlsx"
+        write_json(json_path, SAMPLE_RECORDS)
+        convert(json_path, xlsx_path)
+
+        from fileshifter.readers.excel_reader import ExcelReader
+
+        with pytest.raises(ValueError, match="not found"):
+            list(ExcelReader().read(xlsx_path, sheet="Nonexistent"))
+
+
 class TestEdgeCases:
     def test_unknown_input_format(self, tmp_path):
         with pytest.raises(ValueError, match="No reader"):

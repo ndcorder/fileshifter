@@ -4,18 +4,31 @@ from __future__ import annotations
 
 import typer
 from rich.console import Console
+from typer.core import TyperGroup
 
 from fileshifter import __version__
 from fileshifter.engine import convert
 from fileshifter.registry import supported_formats
 
+console = Console(stderr=True)
+
+
+class DefaultGroup(TyperGroup):
+    """Typer group that defaults to 'convert' when no subcommand is recognized."""
+
+    def parse_args(self, ctx: typer.Context, args: list[str]) -> list[str]:  # type: ignore[override]
+        if args and args[0] not in self.commands and not args[0].startswith("-"):
+            args = ["convert", *args]
+        return super().parse_args(ctx, args)
+
+
 app = typer.Typer(
     name="fileshifter",
     help="Convert between CSV, JSON, YAML, TOML, Parquet, SQLite, and Excel.",
     add_completion=False,
+    cls=DefaultGroup,
     invoke_without_command=True,
 )
-console = Console(stderr=True)
 
 
 @app.callback(invoke_without_command=True)
@@ -34,7 +47,7 @@ def main(
         raise typer.Exit()
 
 
-@app.command("convert", hidden=False)
+@app.command("convert")
 def convert_cmd(
     input_path: str = typer.Argument(..., help="Input file path (use '-' for stdin)"),
     output_path: str = typer.Argument(..., help="Output file path"),
