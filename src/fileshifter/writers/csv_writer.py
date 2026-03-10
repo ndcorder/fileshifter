@@ -3,16 +3,15 @@
 from __future__ import annotations
 
 import csv
+from collections.abc import Iterator
 from pathlib import Path
-from typing import Any, Iterator
+from typing import Any
 
 
 class CsvWriter:
     """Writes records to CSV or TSV."""
 
-    def write(
-        self, records: Iterator[dict[str, Any]], path: Path | str, **options: Any
-    ) -> None:
+    def write(self, records: Iterator[dict[str, Any]], path: Path | str, **options: Any) -> None:
         delimiter = options.get("delimiter")
         path = Path(path)
         if delimiter is None:

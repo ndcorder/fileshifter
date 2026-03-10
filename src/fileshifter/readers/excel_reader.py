@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from pathlib import Path
-from typing import Any, Iterator
+from typing import Any
 
 from openpyxl import load_workbook
 
@@ -18,9 +19,7 @@ class ExcelReader:
         if sheet_name:
             if sheet_name not in wb.sheetnames:
                 wb.close()
-                raise ValueError(
-                    f"Sheet '{sheet_name}' not found. Available: {wb.sheetnames}"
-                )
+                raise ValueError(f"Sheet '{sheet_name}' not found. Available: {wb.sheetnames}")
             ws = wb[sheet_name]
         else:
             ws = wb.active

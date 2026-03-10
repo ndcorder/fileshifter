@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from pathlib import Path
-from typing import Any, Iterator, Protocol, runtime_checkable
+from typing import Any, Protocol, runtime_checkable
 
 
 @runtime_checkable
@@ -19,8 +20,6 @@ class Reader(Protocol):
 class Writer(Protocol):
     """Protocol for format writers. Each writer consumes an iterator of dicts."""
 
-    def write(
-        self, records: Iterator[dict[str, Any]], path: Path | str, **options: Any
-    ) -> None:
+    def write(self, records: Iterator[dict[str, Any]], path: Path | str, **options: Any) -> None:
         """Write records to a file path."""
         ...

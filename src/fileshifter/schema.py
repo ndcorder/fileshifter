@@ -65,9 +65,7 @@ def infer_type(values: list[Any]) -> str:
     return "str"
 
 
-def infer_schema(
-    records: list[dict[str, Any]], sample_size: int = 100
-) -> dict[str, str]:
+def infer_schema(records: list[dict[str, Any]], sample_size: int = 100) -> dict[str, str]:
     """Infer column types from a sample of records.
 
     Returns a mapping of column name to type string.
@@ -111,11 +109,8 @@ def coerce_value(value: Any, target_type: str) -> Any:
     return str(value)
 
 
-def coerce_records(
-    records: list[dict[str, Any]], schema: dict[str, str]
-) -> list[dict[str, Any]]:
+def coerce_records(records: list[dict[str, Any]], schema: dict[str, str]) -> list[dict[str, Any]]:
     """Apply schema types to records."""
     return [
-        {k: coerce_value(v, schema.get(k, "str")) for k, v in record.items()}
-        for record in records
+        {k: coerce_value(v, schema.get(k, "str")) for k, v in record.items()} for record in records
     ]

@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 import sqlite3
+from collections.abc import Iterator
 from pathlib import Path
-from typing import Any, Iterator
+from typing import Any
 
 
 class SqliteReader:
@@ -15,17 +16,14 @@ class SqliteReader:
         if not table:
             # Try to find tables and use the first one
             conn = sqlite3.connect(str(path))
-            cursor = conn.execute(
-                "SELECT name FROM sqlite_master WHERE type='table' ORDER BY name"
-            )
+            cursor = conn.execute("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name")
             tables = [row[0] for row in cursor.fetchall()]
             conn.close()
             if not tables:
                 raise ValueError(f"No tables found in {path}")
             if len(tables) > 1:
                 raise ValueError(
-                    f"Multiple tables found in {path}: {tables}. "
-                    f"Use --table to specify one."
+                    f"Multiple tables found in {path}: {tables}. Use --table to specify one."
                 )
             table = tables[0]
 

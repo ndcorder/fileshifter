@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from typing import Any
-
 from fileshifter.protocols import Reader, Writer
 
 _readers: dict[str, type[Reader]] = {}
@@ -41,9 +39,7 @@ def get_writer(extension: str) -> Writer:
 def supported_formats() -> dict[str, dict[str, bool]]:
     """Return a dict of all formats with read/write support."""
     all_exts = sorted(set(_readers.keys()) | set(_writers.keys()))
-    return {
-        ext: {"read": ext in _readers, "write": ext in _writers} for ext in all_exts
-    }
+    return {ext: {"read": ext in _readers, "write": ext in _writers} for ext in all_exts}
 
 
 def _register_all() -> None:

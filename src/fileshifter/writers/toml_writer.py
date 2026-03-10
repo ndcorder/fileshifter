@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 import datetime
+from collections.abc import Iterator
 from pathlib import Path
-from typing import Any, Iterator
+from typing import Any
 
 
 def _toml_serialize(data: dict[str, Any]) -> str:
@@ -42,9 +43,7 @@ def _toml_value(value: Any) -> str:
 class TomlWriter:
     """Writes records as TOML. Wraps records under an [[items]] array of tables."""
 
-    def write(
-        self, records: Iterator[dict[str, Any]], path: Path | str, **options: Any
-    ) -> None:
+    def write(self, records: Iterator[dict[str, Any]], path: Path | str, **options: Any) -> None:
         table_name = options.get("table", "items")
         data = list(records)
 

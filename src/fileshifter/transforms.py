@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from typing import Any, Iterator
+from collections.abc import Iterator
+from typing import Any
 
 
 def flatten_record(record: dict[str, Any], separator: str = ".") -> dict[str, Any]:
@@ -40,9 +41,7 @@ def select_columns(
         yield {k: record.get(k) for k in columns}
 
 
-def apply_filter(
-    records: Iterator[dict[str, Any]], filter_expr: str
-) -> Iterator[dict[str, Any]]:
+def apply_filter(records: Iterator[dict[str, Any]], filter_expr: str) -> Iterator[dict[str, Any]]:
     """Apply a basic jq-style filter expression.
 
     Supported patterns:

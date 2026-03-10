@@ -15,12 +15,38 @@ class TestRegistry:
         assert writer is not None
 
     def test_all_readers_registered(self):
-        for ext in ("csv", "tsv", "json", "jsonl", "yaml", "yml", "toml", "parquet", "sqlite", "db", "xlsx"):
+        all_exts = (
+            "csv",
+            "tsv",
+            "json",
+            "jsonl",
+            "yaml",
+            "yml",
+            "toml",
+            "parquet",
+            "sqlite",
+            "db",
+            "xlsx",
+        )
+        for ext in all_exts:
             reader = get_reader(ext)
             assert reader is not None, f"No reader for {ext}"
 
     def test_all_writers_registered(self):
-        for ext in ("csv", "tsv", "json", "jsonl", "yaml", "yml", "toml", "parquet", "sqlite", "db", "xlsx"):
+        all_exts = (
+            "csv",
+            "tsv",
+            "json",
+            "jsonl",
+            "yaml",
+            "yml",
+            "toml",
+            "parquet",
+            "sqlite",
+            "db",
+            "xlsx",
+        )
+        for ext in all_exts:
             writer = get_writer(ext)
             assert writer is not None, f"No writer for {ext}"
 

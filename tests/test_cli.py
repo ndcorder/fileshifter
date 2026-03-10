@@ -41,9 +41,7 @@ class TestCli:
         csv_path = tmp_path / "data.csv"
         json_path.write_text(json.dumps([{"name": "Alice", "addr": {"city": "NYC"}}]))
 
-        result = runner.invoke(
-            app, ["convert", str(json_path), str(csv_path), "--flatten"]
-        )
+        result = runner.invoke(app, ["convert", str(json_path), str(csv_path), "--flatten"])
         assert result.exit_code == 0
 
     def test_convert_with_columns(self, tmp_path):

@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 import json
+from collections.abc import Iterator
 from pathlib import Path
-from typing import Any, Iterator
+from typing import Any
 
 from fileshifter.writers._serializer import default_serializer
 
@@ -12,9 +13,7 @@ from fileshifter.writers._serializer import default_serializer
 class JsonWriter:
     """Writes records as a JSON array."""
 
-    def write(
-        self, records: Iterator[dict[str, Any]], path: Path | str, **options: Any
-    ) -> None:
+    def write(self, records: Iterator[dict[str, Any]], path: Path | str, **options: Any) -> None:
         indent = options.get("indent", 2)
         data = list(records)
         with open(path, "w", encoding="utf-8") as f:
@@ -25,9 +24,7 @@ class JsonWriter:
 class JsonlWriter:
     """Writes records as JSONL (one JSON object per line)."""
 
-    def write(
-        self, records: Iterator[dict[str, Any]], path: Path | str, **options: Any
-    ) -> None:
+    def write(self, records: Iterator[dict[str, Any]], path: Path | str, **options: Any) -> None:
         with open(path, "w", encoding="utf-8") as f:
             for record in records:
                 f.write(json.dumps(record, ensure_ascii=False, default=default_serializer))

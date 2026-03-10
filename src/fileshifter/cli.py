@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from typing import Optional
-
 import typer
 from rich.console import Console
 
@@ -23,7 +21,7 @@ console = Console(stderr=True)
 @app.callback(invoke_without_command=True)
 def main(
     ctx: typer.Context,
-    version: Optional[bool] = typer.Option(
+    version: bool | None = typer.Option(
         None, "--version", "-v", help="Show version and exit", is_eager=True
     ),
 ) -> None:
@@ -40,25 +38,23 @@ def main(
 def convert_cmd(
     input_path: str = typer.Argument(..., help="Input file path (use '-' for stdin)"),
     output_path: str = typer.Argument(..., help="Output file path"),
-    input_format: Optional[str] = typer.Option(
+    input_format: str | None = typer.Option(
         None, "--input-format", "-i", help="Input format (auto-detected from extension)"
     ),
-    output_format: Optional[str] = typer.Option(
+    output_format: str | None = typer.Option(
         None, "--output-format", "-o", help="Output format (auto-detected from extension)"
     ),
     flatten: bool = typer.Option(False, "--flatten", "-f", help="Flatten nested structures"),
-    columns: Optional[str] = typer.Option(
+    columns: str | None = typer.Option(
         None, "--columns", "-c", help="Comma-separated list of columns to select"
     ),
-    filter_expr: Optional[str] = typer.Option(
+    filter_expr: str | None = typer.Option(
         None, "--filter", help="jq-style filter expression (e.g., '.results[]')"
     ),
-    table: Optional[str] = typer.Option(
+    table: str | None = typer.Option(
         None, "--table", "-t", help="Table name for SQLite read/write"
     ),
-    sheet: Optional[str] = typer.Option(
-        None, "--sheet", "-s", help="Sheet name for Excel read/write"
-    ),
+    sheet: str | None = typer.Option(None, "--sheet", "-s", help="Sheet name for Excel read/write"),
 ) -> None:
     """Convert INPUT_PATH to OUTPUT_PATH, auto-detecting formats."""
     column_list = [c.strip() for c in columns.split(",")] if columns else None

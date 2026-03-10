@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-import sys
+from collections.abc import Iterator
 from pathlib import Path
-from typing import Any, Iterator
+from typing import Any
 
 from fileshifter import registry
 from fileshifter.transforms import apply_filter, flatten_records, select_columns
@@ -13,9 +13,7 @@ from fileshifter.transforms import apply_filter, flatten_records, select_columns
 def detect_format(path: str | Path) -> str:
     """Detect format from file path extension."""
     if str(path) == "-":
-        raise ValueError(
-            "Cannot auto-detect format for stdin. Use --input-format to specify."
-        )
+        raise ValueError("Cannot auto-detect format for stdin. Use --input-format to specify.")
     suffix = Path(path).suffix.lower().lstrip(".")
     if not suffix:
         raise ValueError(f"Cannot detect format from path '{path}'. Use --input-format.")

@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 import datetime
+from collections.abc import Iterator
 from pathlib import Path
-from typing import Any, Iterator
+from typing import Any
 
 import pyarrow as pa
 import pyarrow.parquet as pq
@@ -23,9 +24,7 @@ _TYPE_MAP = {
 class ParquetWriter:
     """Writes records to a Parquet file with schema inference."""
 
-    def write(
-        self, records: Iterator[dict[str, Any]], path: Path | str, **options: Any
-    ) -> None:
+    def write(self, records: Iterator[dict[str, Any]], path: Path | str, **options: Any) -> None:
         data = list(records)
         if not data:
             return
@@ -54,7 +53,8 @@ class ParquetWriter:
             try:
                 arr = pa.array(values, type=pa_type)
             except (pa.ArrowInvalid, pa.ArrowTypeError):
-                arr = pa.array([str(v) if v is not None else None for v in values], type=pa.string())
+                str_values = [str(v) if v is not None else None for v in values]
+                arr = pa.array(str_values, type=pa.string())
                 pa_type = pa.string()
             fields.append(pa.field(col_name, pa_type))
             arrays.append(arr)

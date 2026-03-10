@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 import sqlite3
+from collections.abc import Iterator
 from pathlib import Path
-from typing import Any, Iterator
+from typing import Any
 
 from fileshifter.schema import infer_schema
 
@@ -20,9 +21,7 @@ _TYPE_MAP = {
 class SqliteWriter:
     """Writes records to a SQLite table."""
 
-    def write(
-        self, records: Iterator[dict[str, Any]], path: Path | str, **options: Any
-    ) -> None:
+    def write(self, records: Iterator[dict[str, Any]], path: Path | str, **options: Any) -> None:
         table = options.get("table", "data")
         data = list(records)
         if not data:
